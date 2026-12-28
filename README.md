@@ -104,16 +104,24 @@ protoc --ruby_out=. --twirp_ruby_out=. ./example/hello_world.proto
 
 ## Releasing
 
-Install the [GitHub CLI](https://cli.github.com): `brew install gh` or [follow the instructions](https://github.com/cli/cli#installation).
-
 To release a new version:
 
- * Submit a PR with the following changes (see e.g. [#30](https://github.com/collectiveidea/protoc-gen-twirp_ruby/pull/30)):
-   * Update the version number in `version.rb`
-   * Update the CHANGELOG.md
-     * Create a section for the new version and move the unreleased version there
-   * Re-generate the example: `bundle exec rake example`
- * Once merged and `main` is up-to-date, run `bundle exec rake release`.
+ 1. Submit a PR with the following changes (see e.g. [#30](https://github.com/collectiveidea/protoc-gen-twirp_ruby/pull/30)):
+    * Update the version number in `version.rb`
+    * Update the CHANGELOG.md
+      * Create a section for the new version and move the unreleased changes there
+    * Re-generate the example: `bundle exec rake example`
+ 2. After the PR merges, tag the merge commit on `main` and push the tag:
+
+    ```bash
+    git switch main && git pull
+    git tag -a v1.2.3 -m "Version 1.2.3"
+    git push origin v1.2.3
+    ```
+
+The tag starts the [Publish Gem](https://github.com/collectiveidea/protoc-gen-twirp_ruby/actions/workflows/publish_gem.yml) workflow. It runs the specs and the linter, publishes the gem to RubyGems, and creates a GitHub release from the version's section in the CHANGELOG.md.
+
+Do not run `bundle exec rake release` on your computer. The workflow runs it.
 
 ## Contributing
 

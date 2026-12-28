@@ -5,27 +5,58 @@ on:
     tags:
       - v*
 
+permissions:
+  contents: read
+
 jobs:
+  rspec:
+    uses: ./.github/workflows/rspec.yml
+
+  standardrb:
+    uses: ./.github/workflows/standardrb.yml
+
+  # RubyGems trusts this workflow by its file name and its environment.
   push:
     if: github.repository == 'collectiveidea/protoc-gen-twirp_ruby'
+    needs: [rspec, standardrb]
     runs-on: ubuntu-latest
+    name: Publish to RubyGems
     environment: publishing
-
     permissions:
-      contents: write
-      id-token: write
+      contents: read
+      id-token: write # RubyGems trusted publishing
 
     steps:
-      # Set up
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-          ruby-version: ruby
+          ruby-version: '4.1'
 
-      - name: Configure trusted publishing credentials
-        uses: rubygems/configure-rubygems-credentials@v2.2.0
+      - name: Check that the tag is the gem's version
+        run: test "$GITHUB_REF_NAME" = "v$(bundle exec ruby -r ./lib/twirp/protoc_plugin/version -e 'print Twirp::ProtocPlugin::VERSION')"
 
-      - name: Build and Release to RubyGems
-        run: bundle exec rake build release:rubygem_push
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
+
+  github-release:
+    needs: push
+    runs-on: ubuntu-latest
+    name: Create the GitHub release
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create the release from the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v heading="## [${GITHUB_REF_NAME#v}]" 'index($0, "## ") == 1 { on = index($0, heading) == 1; next } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
