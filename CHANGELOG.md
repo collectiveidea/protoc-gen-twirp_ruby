@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - No notable changes since last release
 
+## [1.3.0] - 2026-12-28
+
+- Drop support for Ruby 3.0, 3.1, and 3.2, which are past their end of life - [#48](https://github.com/collectiveidea/protoc-gen-twirp_ruby/pull/48)
+- Add Ruby 4.0 and 4.1 to build matrix; Update to `protoc` 37.1 - [#47](https://github.com/collectiveidea/protoc-gen-twirp_ruby/pull/47)
+
 ## [1.2.1] - 2025-10-16
 
 - Add Ruby 3.4 to build matrix; Update to `protoc` 32.1 - [#44](https://github.com/collectiveidea/protoc-gen-twirp_ruby/pull/44) 
