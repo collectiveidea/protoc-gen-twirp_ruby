@@ -65,7 +65,7 @@ module Twirp
               raise ArgumentError, "Unexpected missing value for generate option. Please supply one of: service, client, both."
             end
 
-            value_as_symbol = value&.to_sym
+            value_as_symbol = value.to_sym
             unless %i[service client both].include?(value_as_symbol)
               raise ArgumentError, "The generate value must be one of: service, client, both. Unexpectedly received: #{value}"
             end
